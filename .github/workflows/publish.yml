@@ -1,37 +1,28 @@
-name: Publish
+name: 'Publish Container Packages'
 
 on:
   push:
-    branches:
-      - main
+    tags:
+      - '*.*.*'
+
+concurrency:
+  group: nuget-publish-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
+  actions: read
+  contents: read
   id-token: write
-  contents: write
-  pull-requests: write
-
-env:
-  AWS_REGION: eu-west-2
-  AWS_ACCOUNT_ID: "094954420758"
 
 jobs:
-  build:
-    if: github.run_number != 1
-    name: CDP-build-workflow
+  publish:
+    name: 'Publish'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: release
     steps:
-      - name: Check out code
-        uses: actions/checkout@v5
-      - name: Build and Publish
-        uses: DEFRA/cdp-build-action/build@main
+      - name: Publish Container packages
+        uses: DEFRA/lis-github-actions/actions/publish-container@5f5557f64c1344efb6ed44e482452f9cfe6bea51 # v0.11.0
         with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-  ## SonarCloud
-  ## Uncomment to unable SonarCloud scan
-  ## Requires project to be set up in SonarCloud
-  ## and the SonarCloud token to be set in the repository secrets
-#   sonarcloud-scan:
-#     name: CDP SonarCloud Scan
-#     uses: ./.github/workflows/sonarcloud.yml
-#     needs: build
-#     secrets: inherit
+          version: ${{ github.ref_name }}
+          aws-account-id: ${{ secrets.LIS_AWS_ACCOUNT_ID }}
