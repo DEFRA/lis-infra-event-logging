@@ -11,10 +11,12 @@ updates:
       time: '10:30'
       timezone: Europe/London
     commit-message:
-      prefix: 'LREG-XXX:'
+      prefix: 'BOT:'
     versioning-strategy: increase
+    # Transitive packages too: nothing else refreshes them in the lockfile, so
+    # a fix within a parent's range would otherwise never arrive.
     allow:
-      - dependency-type: direct
+      - dependency-type: all
     cooldown:
       default-days: 3
       # Our own packages are released and consumed the same day.
@@ -25,6 +27,13 @@ updates:
       lis:
         patterns:
           - '@defra/lis-*'
+      # stylelint and its configs pin each other through peer ranges, so every
+      # bump of the family arrives together. Listed before `dependencies`
+      # because a package joins the first group it matches.
+      stylelint:
+        patterns:
+          - stylelint
+          - stylelint-*
       # One pull request for every other patch and minor bump.
       dependencies:
         exclude-patterns:
@@ -55,7 +64,7 @@ updates:
       time: '10:30'
       timezone: Europe/London
     commit-message:
-      prefix: 'LREG-XXX:'
+      prefix: 'BOT:'
     cooldown:
       default-days: 3
       # Our own workflows are released and consumed the same day.
